@@ -1,0 +1,14 @@
+{
+    "name": "m5stack-unit-joystick2",
+    "version": "1.0.0",
+    "description": "M5Stack Joystick2 Unit",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "README.md",
+        "main.ts"
+    ],
+    "public": true
+}
