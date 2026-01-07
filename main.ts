@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-//% color=#0079B9 weight=100 icon="\uf135" name="M5 Joystick2"
+//% color=#0079B9 icon="\uf135" name="M5 Joystick2"
 namespace m5joystick2 {
     const JOYSTICK2_ADDR = 0x63;
     const JOYSTICK2_ADC_VALUE_12BITS_REG = 0x00;
@@ -42,6 +42,7 @@ namespace m5joystick2 {
         let reg = mode === ADCMode.ADC_16BIT ? JOYSTICK2_ADC_VALUE_12BITS_REG : JOYSTICK2_ADC_VALUE_8BITS_REG;
         let len = mode === ADCMode.ADC_16BIT ? 2 : 1;
         
+        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, len, false);
         
         if (mode === ADCMode.ADC_16BIT) {
@@ -65,6 +66,7 @@ namespace m5joystick2 {
         let reg = mode === ADCMode.ADC_16BIT ? (JOYSTICK2_ADC_VALUE_12BITS_REG + 2) : (JOYSTICK2_ADC_VALUE_8BITS_REG + 1);
         let len = mode === ADCMode.ADC_16BIT ? 2 : 1;
         
+        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, len, false);
         
         if (mode === ADCMode.ADC_16BIT) {
@@ -88,6 +90,7 @@ namespace m5joystick2 {
         let reg = mode === ADCMode.ADC_16BIT ? JOYSTICK2_ADC_VALUE_12BITS_REG : JOYSTICK2_ADC_VALUE_8BITS_REG;
         let len = mode === ADCMode.ADC_16BIT ? 4 : 2;
         
+        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, len, false);
         
         let x: number, y: number;
@@ -111,6 +114,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=85
     export function getButton(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_BUTTON_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
         return data[0];
     }
@@ -124,6 +128,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=80
     export function getJoyX12bitOffset(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 2, false);
         let value = data[0] | (data[1] << 8);
         
@@ -144,6 +149,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=79
     export function getJoyY12bitOffset(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG + 2, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 2, false);
         let value = data[0] | (data[1] << 8);
         
@@ -164,6 +170,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=78
     export function getJoyXY12bitOffset(): number[] {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 4, false);
         
         let x = data[0] | (data[1] << 8);
@@ -189,6 +196,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=76
     export function getJoyX8bitOffset(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
         let value = data[0];
         
@@ -209,6 +217,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=75
     export function getJoyY8bitOffset(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG + 1, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
         let value = data[0];
         
@@ -229,6 +238,7 @@ namespace m5joystick2 {
     //% group="Reading"
     //% weight=74
     export function getJoyXY8bitOffset(): number[] {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 2, false);
         
         let x = data[0];
@@ -255,8 +265,9 @@ namespace m5joystick2 {
     //% color.shadow="colorNumberPicker"
     //% weight=70
     export function setRGBColor(color: number): void {
-        let buffer = Buffer.create(4);
-        buffer.setNumber(NumberFormat.UInt32LE, 0, color);
+        let buffer = Buffer.create(5);
+        buffer[0] = JOYSTICK2_RGB_REG;
+        buffer.setNumber(NumberFormat.UInt32LE, 1, color);
         pins.i2cWriteBuffer(joystick2Addr, buffer);
     }
 
@@ -269,6 +280,7 @@ namespace m5joystick2 {
     //% group="RGB LED"
     //% weight=69
     export function getRGBColor(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_RGB_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 4, false);
         return data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
     }
@@ -282,6 +294,7 @@ namespace m5joystick2 {
     //% group="Calibration"
     //% weight=60
     export function getCalibration(): any {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_CAL_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 16, false);
         
         return {
@@ -313,15 +326,16 @@ namespace m5joystick2 {
     //% weight=50
     export function setCalibration(xNegMin: number, xNegMax: number, xPosMin: number, xPosMax: number,
                                    yNegMin: number, yNegMax: number, yPosMin: number, yPosMax: number): void {
-        let buffer = Buffer.create(16);
-        buffer.setNumber(NumberFormat.UInt16LE, 0, xNegMin);
-        buffer.setNumber(NumberFormat.UInt16LE, 2, xNegMax);
-        buffer.setNumber(NumberFormat.UInt16LE, 4, xPosMin);
-        buffer.setNumber(NumberFormat.UInt16LE, 6, xPosMax);
-        buffer.setNumber(NumberFormat.UInt16LE, 8, yNegMin);
-        buffer.setNumber(NumberFormat.UInt16LE, 10, yNegMax);
-        buffer.setNumber(NumberFormat.UInt16LE, 12, yPosMin);
-        buffer.setNumber(NumberFormat.UInt16LE, 14, yPosMax);
+        let buffer = Buffer.create(17);
+        buffer[0] = JOYSTICK2_ADC_VALUE_CAL_REG;
+        buffer.setNumber(NumberFormat.UInt16LE, 1, xNegMin);
+        buffer.setNumber(NumberFormat.UInt16LE, 3, xNegMax);
+        buffer.setNumber(NumberFormat.UInt16LE, 5, xPosMin);
+        buffer.setNumber(NumberFormat.UInt16LE, 7, xPosMax);
+        buffer.setNumber(NumberFormat.UInt16LE, 9, yNegMin);
+        buffer.setNumber(NumberFormat.UInt16LE, 11, yNegMax);
+        buffer.setNumber(NumberFormat.UInt16LE, 13, yPosMin);
+        buffer.setNumber(NumberFormat.UInt16LE, 15, yPosMax);
         
         pins.i2cWriteBuffer(joystick2Addr, buffer);
     }
