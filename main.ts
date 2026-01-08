@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-//% color=#0079B9 icon="\uf135" block="M5 Joystick2"
+//% color=#0079B9 icon="\uf11b" block="M5 Joystick2"
 namespace m5joystick2 {
     const JOYSTICK2_ADDR = 0x63;
     const JOYSTICK2_ADC_VALUE_12BITS_REG = 0x00;
@@ -25,7 +25,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_x"
     //% block="Joystick2 get X value"
-    //% group="Reading"
+    //% group="Joystick"
     //% weight=90
     export function getJoyX(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
@@ -39,7 +39,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_y"
     //% block="Joystick2 get Y value"
-    //% group="Reading"
+    //% group="Joystick"
     //% weight=89
     export function getJoyY(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_8BITS_REG + 1, NumberFormat.UInt8LE);
@@ -53,7 +53,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_xy"
     //% block="Joystick2 get X Y values"
-    //% group="Reading"
+    //% group="Joystick"
     //% advanced=true
     //% weight=88
     export function getJoyXY(): number[] {
@@ -63,17 +63,17 @@ namespace m5joystick2 {
     }
 
     /**
-     * Get button state
-     * @return 0 if pressed, 1 if not pressed
+     * Check if joystick button is pressed
+     * @return true when pressed, false otherwise
      */
-    //% blockId="m5joystick2_get_button"
-    //% block="Joystick2 get button"
-    //% group="Reading"
+    //% blockId="m5joystick2_is_button_pressed"
+    //% block="Joystick2 button pressed"
+    //% group="Joystick"
     //% weight=85
-    export function getButton(): number {
+    export function isButtonPressed(): boolean {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_BUTTON_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
-        return data[0];
+        return data[0] === 0;
     }
 
     /**
@@ -82,7 +82,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_x_12bit_offset"
     //% block="Joystick2 get X 12-bit offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% advanced=true
     //% weight=80
     export function getJoyX12bitOffset(): number {
@@ -104,7 +104,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_y_12bit_offset"
     //% block="Joystick2 get Y 12-bit offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% advanced=true
     //% weight=79
     export function getJoyY12bitOffset(): number {
@@ -126,7 +126,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_xy_12bit_offset"
     //% block="Joystick2 get X Y 12-bit offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% advanced=true
     //% weight=78
     export function getJoyXY12bitOffset(): number[] {
@@ -153,7 +153,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_x_8bit_offset"
     //% block="Joystick2 get X offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% weight=76
     export function getJoyX8bitOffset(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
@@ -174,7 +174,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_y_8bit_offset"
     //% block="Joystick2 get Y offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% weight=75
     export function getJoyY8bitOffset(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG + 1, NumberFormat.UInt8LE);
@@ -195,7 +195,7 @@ namespace m5joystick2 {
      */
     //% blockId="m5joystick2_get_xy_8bit_offset"
     //% block="Joystick2 get X Y offset"
-    //% group="Reading"
+    //% group="Joystick"
     //% advanced=true
     //% weight=74
     export function getJoyXY8bitOffset(): number[] {
