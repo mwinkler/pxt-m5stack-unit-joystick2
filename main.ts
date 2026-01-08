@@ -19,21 +19,31 @@ namespace m5joystick2 {
 
     let joystick2Addr = JOYSTICK2_ADDR;
     let buttonHandlers: ((pressed: boolean) => void)[] = [];
+    let offsetHandlers: ((offsetX: number, offsetY: number) => void)[] = [];
     let lastButtonState = false;
+    let lastOffsets: number[] = [0, 0];
     let monitoringActive = false;
 
-    function startButtonMonitoring(): void {
+    function startMonitoring(): void {
         if (monitoringActive) return;
         monitoringActive = true;
 
         control.inBackground(function () {
             lastButtonState = isButtonPressed();
+            lastOffsets = getJoyXY8bitOffset();
             while (true) {
                 const pressed = isButtonPressed();
                 if (pressed !== lastButtonState) {
                     for (let handler of buttonHandlers) handler(pressed);
                 }
                 lastButtonState = pressed;
+
+                const current = getJoyXY8bitOffset();
+                if (current[0] !== lastOffsets[0] || current[1] !== lastOffsets[1]) {
+                    for (let handler of offsetHandlers) handler(current[0], current[1]);
+                    lastOffsets = current;
+                }
+
                 basic.pause(50);
             }
         });
@@ -108,7 +118,23 @@ namespace m5joystick2 {
     export function onButtonEvent(handler: (pressed: boolean) => void): void {
         buttonHandlers.push(handler);
         if (!monitoringActive) {
-            startButtonMonitoring();
+            startMonitoring();
+        }
+    }
+
+    /**
+     * Run code when joystick X or Y changes (8-bit values)
+     * @param handler code to run with current offsets
+     */
+    //% blockId="m5joystick2_on_offset_changed"
+    //% block="on joystick2 offset changed"
+    //% draggableParameters=reporter
+    //% group="Joystick"
+    //% weight=83
+    export function onOffsetChanged(handler: (offsetX: number, offsetY: number) => void): void {
+        offsetHandlers.push(handler);
+        if (!monitoringActive) {
+            startMonitoring();
         }
     }
 
