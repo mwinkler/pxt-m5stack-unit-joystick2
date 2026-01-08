@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-//% color=#0079B9 icon="\uf135" name="M5 Joystick2"
+//% color=#0079B9 icon="\uf135" block="M5 Joystick2"
 namespace m5joystick2 {
     const JOYSTICK2_ADDR = 0x63;
     const JOYSTICK2_ADC_VALUE_12BITS_REG = 0x00;
@@ -17,92 +17,49 @@ namespace m5joystick2 {
     const JOYSTICK2_BOOTLOADER_VERSION_REG = 0xfc;
     const JOYSTICK2_I2C_ADDRESS_REG = 0xff;
 
-    //% shim=KIND_GET
-    //% kindNamespace=Kind
-    export enum ADCMode {
-        //% block="8-bit"
-        ADC_8BIT = 0,
-        //% block="16-bit"
-        ADC_16BIT = 1
-    }
-
     let joystick2Addr = JOYSTICK2_ADDR;
     
     /**
-     * Get joystick X-axis ADC value
-     * @param mode ADC resolution mode: 8-bit or 16-bit
-     * @return X-axis ADC value
+     * Get joystick X-axis ADC value (8-bit)
+     * @return X-axis ADC value (0..255)
      */
     //% blockId="m5joystick2_get_x"
-    //% block="M5 Joystick2 get X value (mode %mode)"
+    //% block="Joystick2 get X value"
     //% group="Reading"
-    //% mode.shim=KIND_GET
     //% weight=90
-    export function getJoyX(mode: ADCMode = ADCMode.ADC_16BIT): number {
-        let reg = mode === ADCMode.ADC_16BIT ? JOYSTICK2_ADC_VALUE_12BITS_REG : JOYSTICK2_ADC_VALUE_8BITS_REG;
-        let len = mode === ADCMode.ADC_16BIT ? 2 : 1;
-        
-        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
-        let data = pins.i2cReadBuffer(joystick2Addr, len, false);
-        
-        if (mode === ADCMode.ADC_16BIT) {
-            return data[0] | (data[1] << 8);
-        } else {
-            return data[0];
-        }
+    export function getJoyX(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
+        let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
+        return data[0];
     }
 
     /**
-     * Get joystick Y-axis ADC value
-     * @param mode ADC resolution mode: 8-bit or 16-bit
-     * @return Y-axis ADC value
+     * Get joystick Y-axis ADC value (8-bit)
+     * @return Y-axis ADC value (0..255)
      */
     //% blockId="m5joystick2_get_y"
-    //% block="M5 Joystick2 get Y value (mode %mode)"
+    //% block="Joystick2 get Y value"
     //% group="Reading"
-    //% mode.shim=KIND_GET
     //% weight=89
-    export function getJoyY(mode: ADCMode = ADCMode.ADC_16BIT): number {
-        let reg = mode === ADCMode.ADC_16BIT ? (JOYSTICK2_ADC_VALUE_12BITS_REG + 2) : (JOYSTICK2_ADC_VALUE_8BITS_REG + 1);
-        let len = mode === ADCMode.ADC_16BIT ? 2 : 1;
-        
-        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
-        let data = pins.i2cReadBuffer(joystick2Addr, len, false);
-        
-        if (mode === ADCMode.ADC_16BIT) {
-            return data[0] | (data[1] << 8);
-        } else {
-            return data[0];
-        }
+    export function getJoyY(): number {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_8BITS_REG + 1, NumberFormat.UInt8LE);
+        let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
+        return data[0];
     }
 
     /**
-     * Get joystick X and Y ADC values at once
-     * @param mode ADC resolution mode: 8-bit or 16-bit
-     * @return Array [X, Y] values
+     * Get joystick X and Y ADC values at once (8-bit)
+     * @return Array [X, Y] values (each 0..255)
      */
     //% blockId="m5joystick2_get_xy"
-    //% block="M5 Joystick2 get X Y values (mode %mode)"
+    //% block="Joystick2 get X Y values"
     //% group="Reading"
-    //% mode.shim=KIND_GET
+    //% advanced=true
     //% weight=88
-    export function getJoyXY(mode: ADCMode = ADCMode.ADC_16BIT): number[] {
-        let reg = mode === ADCMode.ADC_16BIT ? JOYSTICK2_ADC_VALUE_12BITS_REG : JOYSTICK2_ADC_VALUE_8BITS_REG;
-        let len = mode === ADCMode.ADC_16BIT ? 4 : 2;
-        
-        pins.i2cWriteNumber(joystick2Addr, reg, NumberFormat.UInt8LE);
-        let data = pins.i2cReadBuffer(joystick2Addr, len, false);
-        
-        let x: number, y: number;
-        if (mode === ADCMode.ADC_16BIT) {
-            x = data[0] | (data[1] << 8);
-            y = data[2] | (data[3] << 8);
-        } else {
-            x = data[0];
-            y = data[1];
-        }
-        
-        return [x, y];
+    export function getJoyXY(): number[] {
+        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
+        let data = pins.i2cReadBuffer(joystick2Addr, 2, false);
+        return [data[0], data[1]];
     }
 
     /**
@@ -110,7 +67,7 @@ namespace m5joystick2 {
      * @return 0 if pressed, 1 if not pressed
      */
     //% blockId="m5joystick2_get_button"
-    //% block="M5 Joystick2 get button"
+    //% block="Joystick2 get button"
     //% group="Reading"
     //% weight=85
     export function getButton(): number {
@@ -124,8 +81,9 @@ namespace m5joystick2 {
      * @return X-axis 12-bit offset value (signed)
      */
     //% blockId="m5joystick2_get_x_12bit_offset"
-    //% block="M5 Joystick2 get X 12-bit offset"
+    //% block="Joystick2 get X 12-bit offset"
     //% group="Reading"
+    //% advanced=true
     //% weight=80
     export function getJoyX12bitOffset(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG, NumberFormat.UInt8LE);
@@ -145,8 +103,9 @@ namespace m5joystick2 {
      * @return Y-axis 12-bit offset value (signed)
      */
     //% blockId="m5joystick2_get_y_12bit_offset"
-    //% block="M5 Joystick2 get Y 12-bit offset"
+    //% block="Joystick2 get Y 12-bit offset"
     //% group="Reading"
+    //% advanced=true
     //% weight=79
     export function getJoyY12bitOffset(): number {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG + 2, NumberFormat.UInt8LE);
@@ -166,8 +125,9 @@ namespace m5joystick2 {
      * @return Array [X, Y] offset values (signed)
      */
     //% blockId="m5joystick2_get_xy_12bit_offset"
-    //% block="M5 Joystick2 get X Y 12-bit offset"
+    //% block="Joystick2 get X Y 12-bit offset"
     //% group="Reading"
+    //% advanced=true
     //% weight=78
     export function getJoyXY12bitOffset(): number[] {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_12BITS_REG, NumberFormat.UInt8LE);
@@ -189,10 +149,10 @@ namespace m5joystick2 {
 
     /**
      * Get joystick X-axis 8-bit offset value
-     * @return X-axis 8-bit offset value (signed)
+     * @return X-axis 8-bit offset value (signed, range -127..127)
      */
     //% blockId="m5joystick2_get_x_8bit_offset"
-    //% block="M5 Joystick2 get X 8-bit offset"
+    //% block="Joystick2 get X offset"
     //% group="Reading"
     //% weight=76
     export function getJoyX8bitOffset(): number {
@@ -210,10 +170,10 @@ namespace m5joystick2 {
 
     /**
      * Get joystick Y-axis 8-bit offset value
-     * @return Y-axis 8-bit offset value (signed)
+     * @return Y-axis 8-bit offset value (signed, range -127..127)
      */
     //% blockId="m5joystick2_get_y_8bit_offset"
-    //% block="M5 Joystick2 get Y 8-bit offset"
+    //% block="Joystick2 get Y offset"
     //% group="Reading"
     //% weight=75
     export function getJoyY8bitOffset(): number {
@@ -231,11 +191,12 @@ namespace m5joystick2 {
 
     /**
      * Get joystick X and Y 8-bit offset values at once
-     * @return Array [X, Y] offset values (signed)
+     * @return Array [X, Y] offset values (signed, range -127..127)
      */
     //% blockId="m5joystick2_get_xy_8bit_offset"
-    //% block="M5 Joystick2 get X Y 8-bit offset"
+    //% block="Joystick2 get X Y offset"
     //% group="Reading"
+    //% advanced=true
     //% weight=74
     export function getJoyXY8bitOffset(): number[] {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_OFFSET_ADC_VALUE_8BITS_REG, NumberFormat.UInt8LE);
@@ -260,7 +221,7 @@ namespace m5joystick2 {
      * @param color RGB color value (0xRRGGBB)
      */
     //% blockId="m5joystick2_set_rgb"
-    //% block="M5 Joystick2 set RGB color %color"
+    //% block="Joystick2 set RGB color %color"
     //% group="RGB LED"
     //% color.shadow="colorNumberPicker"
     //% weight=70
@@ -272,26 +233,13 @@ namespace m5joystick2 {
     }
 
     /**
-     * Get RGB LED color
-     * @return RGB color value (0xRRGGBB)
-     */
-    //% blockId="m5joystick2_get_rgb"
-    //% block="M5 Joystick2 get RGB color"
-    //% group="RGB LED"
-    //% weight=69
-    export function getRGBColor(): number {
-        pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_RGB_REG, NumberFormat.UInt8LE);
-        let data = pins.i2cReadBuffer(joystick2Addr, 4, false);
-        return data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
-    }
-
-    /**
      * Get calibration values for joystick
      * @return Object with calibration values: {xNegMin, xNegMax, xPosMin, xPosMax, yNegMin, yNegMax, yPosMin, yPosMax}
      */
     //% blockId="m5joystick2_get_cal"
-    //% block="M5 Joystick2 get calibration"
+    //% block="Joystick2 get calibration"
     //% group="Calibration"
+    //% advanced=true
     //% weight=60
     export function getCalibration(): any {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_ADC_VALUE_CAL_REG, NumberFormat.UInt8LE);
@@ -321,8 +269,9 @@ namespace m5joystick2 {
      * @param yPosMax Y-axis positive maximum value
      */
     //% blockId="m5joystick2_set_cal"
-    //% block="M5 Joystick2 set calibration xNegMin %xNegMin xNegMax %xNegMax xPosMin %xPosMin xPosMax %xPosMax yNegMin %yNegMin yNegMax %yNegMax yPosMin %yPosMin yPosMax %yPosMax"
+    //% block="Joystick2 set calibration xNegMin %xNegMin xNegMax %xNegMax xPosMin %xPosMin xPosMax %xPosMax yNegMin %yNegMin yNegMax %yNegMax yPosMin %yPosMin yPosMax %yPosMax"
     //% group="Calibration"
+    //% advanced=true
     //% weight=50
     export function setCalibration(xNegMin: number, xNegMax: number, xPosMin: number, xPosMax: number,
                                    yNegMin: number, yNegMax: number, yPosMin: number, yPosMax: number): void {
