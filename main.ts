@@ -18,6 +18,26 @@ namespace m5joystick2 {
     const JOYSTICK2_I2C_ADDRESS_REG = 0xff;
 
     let joystick2Addr = JOYSTICK2_ADDR;
+    let buttonHandlers: ((pressed: boolean) => void)[] = [];
+    let lastButtonState = false;
+    let monitoringActive = false;
+
+    function startButtonMonitoring(): void {
+        if (monitoringActive) return;
+        monitoringActive = true;
+
+        control.inBackground(function () {
+            lastButtonState = isButtonPressed();
+            while (true) {
+                const pressed = isButtonPressed();
+                if (pressed !== lastButtonState) {
+                    for (let handler of buttonHandlers) handler(pressed);
+                }
+                lastButtonState = pressed;
+                basic.pause(50);
+            }
+        });
+    }
     
     /**
      * Get joystick X-axis ADC value (8-bit)
@@ -74,6 +94,22 @@ namespace m5joystick2 {
         pins.i2cWriteNumber(joystick2Addr, JOYSTICK2_BUTTON_REG, NumberFormat.UInt8LE);
         let data = pins.i2cReadBuffer(joystick2Addr, 1, false);
         return data[0] === 0;
+    }
+
+    /**
+     * Run code when the joystick button changes state
+     * @param handler code to run on button change with pressed flag
+     */
+    //% blockId="m5joystick2_on_button_event"
+    //% block="on joystick2 button event"
+    //% draggableParameters=reporter
+    //% group="Joystick"
+    //% weight=84
+    export function onButtonEvent(handler: (pressed: boolean) => void): void {
+        buttonHandlers.push(handler);
+        if (!monitoringActive) {
+            startButtonMonitoring();
+        }
     }
 
     /**
